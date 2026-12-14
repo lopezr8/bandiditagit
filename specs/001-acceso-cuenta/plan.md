@@ -11,14 +11,14 @@ Registro, ingreso y cierre de sesión con correo y contraseña. El backend NestJ
 contraseñas como hash de bcryptjs en la tabla `usuarios` de MySQL y entrega un JWT de 24 h.
 El frontend Angular añade tres pantallas (`/registro`, `/entrar`, `/cuenta`), guarda el token
 en `localStorage` y lo envía con un interceptor; sus peticiones pasan por La Cabina (4310),
-que reenvía al backend tal cual, `Authorization` incluida. Sin ORM, sin librería de validación: solo
+que reenvía al backend tal cual, `Authorization` incluida. Sin ORM: validación con DTO (`class-validator` + `class-transformer`),
 `bcryptjs` y `jsonwebtoken` sobre lo que ya hay (`mysql2`, `@angular/router`, `@angular/forms`).
 
 ## Contexto técnico
 
 **Lenguaje/Versión**: TypeScript 5.1 (backend, Node 20+) · TypeScript 6.0 (frontend)
 
-**Dependencias principales**: NestJS 10 · mysql2 3 · Angular 22 (standalone, signals) · nuevas: `bcryptjs`, `jsonwebtoken` (+ `@types/jsonwebtoken` como dev)
+**Dependencias principales**: NestJS 10 · mysql2 3 · Angular 22 (standalone, signals) · nuevas: `bcryptjs`, `jsonwebtoken` (+ `@types/jsonwebtoken` como dev), `class-validator`, `class-transformer`
 
 **Almacenamiento**: MySQL, tabla `usuarios` (ver [data-model.md](./data-model.md))
 
@@ -72,7 +72,8 @@ backend/
 │   └── 001-usuarios.sql               # DDL de la tabla; lo corres tú
 ├── .env.example                      # (editar) + JWT_SECRET
 └── src/
-    ├── main.ts                       # sin cambios (sigue en 3000)
+    ├── main.ts                       # (editar) ValidationPipe global; sigue en 3000
+    ├── validacion.pipe.ts            # ValidationPipe: whitelist, transform, 400 con el primer error
     ├── app.module.ts                 # (editar) importa AccesoModule
     ├── salud.controller.ts           # sin cambios
     └── acceso/
@@ -80,9 +81,9 @@ backend/
         ├── acceso.controller.ts      # rutas y códigos de estado
         ├── acceso.service.ts         # hash, comparación, firma del JWT
         ├── acceso.guard.ts           # Authorization: Bearer
-        ├── acceso.validacion.ts      # normaliza y valida el cuerpo
+        ├── acceso.dto.ts             # RegistroDto y EntrarDto (class-validator)
         ├── usuarios.repositorio.ts   # pool mysql2 y SQL
-        ├── acceso.validacion.spec.ts
+        ├── acceso.validacion.pipe.spec.ts
         └── acceso.service.spec.ts
 
 frontend/
@@ -115,7 +116,7 @@ Orden pensado para que cada paso se pueda comprobar solo.
 | 1 | Instalar `bcryptjs`, `jsonwebtoken`, `@types/jsonwebtoken` (con tu visto bueno) | `npm ls` los muestra |
 | 2 | `backend/.env.example`: añadir `JWT_SECRET=` | `GET http://localhost:4310/api/salud` responde a través de La Cabina |
 | 3 | `backend/sql/001-usuarios.sql` con el DDL, y `usuarios.repositorio.ts` con el pool mysql2, `buscarPorCorreo` y `crear` | corres el SQL y `DESCRIBE usuarios;` responde |
-| 4 | `acceso.validacion.ts` + su spec | `npm test` en verde para campos vacíos, correo inválido y longitudes |
+| 4 | `acceso.dto.ts`, `validacion.pipe.ts` + su spec | `npm test` en verde para campos vacíos, correo inválido y longitudes |
 | 5 | `acceso.service.ts` + su spec (repositorio falso) | `npm test` en verde para registro, duplicado, contraseña mala y correo inexistente |
 | 6 | `acceso.guard.ts`, `acceso.controller.ts`, `acceso.module.ts`, alta en `app.module.ts` | los 3 endpoints responden los códigos del contrato con curl |
 | 7 | Frontend: `app.routes.ts`, `sesion.ts`, `token.interceptor.ts`, `sesion.guard.ts`, `app.config.ts`, contenedor `app.html` | `/` redirige a `/cuenta` y sin token manda a `/entrar` |
@@ -127,7 +128,7 @@ Orden pensado para que cada paso se pueda comprobar solo.
 1. **Esquema en un archivo SQL que corres tú**: el DDL vive en `backend/sql/001-usuarios.sql` y lo ejecutas en tu MySQL. El backend no crea ni modifica tablas al arrancar.
 2. **Puertos como están**: el backend sigue en 3000 y `proxy.conf.json` sigue en 4310, donde corre La Cabina, que reenvía al backend sin reescribir rutas ni cabeceras. No se toca ninguno de los dos.
 3. **`JWT_SECRET` obligatorio**: se documenta en `.env.example`. Si falta al arrancar, el backend se cae con un mensaje claro; no hay secreto por defecto.
-4. **Validación a mano**: sin `class-validator` ni `ValidationPipe`; un archivo `acceso.validacion.ts` devuelve el primer mensaje en español. Así se cumple «solo bcryptjs y jsonwebtoken».
+4. **Validación con DTO** (contrato actualizado): `RegistroDto` y `EntrarDto` con `class-validator` y `class-transformer`, y un `ValidationPipe` global en `main.ts` (`whitelist`, `transform`, `exceptionFactory` → 400 con el primer error como texto). Mismos mensajes y códigos que antes.
 5. **Diseño Callejero**: CSS plano, fondo de papel claro, negro fuerte, un amarillo de acento, títulos en mayúsculas pesadas, bordes marcados. Sin librerías de UI, sin modo oscuro.
 6. **El panel de salud sale de la pantalla**: `app.html` pasa a ser el contenedor con `<router-outlet>`, porque la raíz lleva a `/cuenta`. El endpoint `/api/salud` sigue existiendo igual.
 

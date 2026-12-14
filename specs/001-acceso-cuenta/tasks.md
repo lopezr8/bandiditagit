@@ -29,11 +29,11 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 **Propósito**: dependencias y variables de entorno.
 
-- [ ] T001 Instalar las dependencias nuevas en `backend/package.json`, **solo tras tu visto bueno**: `cd backend && npm install bcryptjs jsonwebtoken && npm install -D @types/jsonwebtoken`. Ninguna otra.
-- [ ] T002 Añadir la línea `JWT_SECRET=` a `backend/.env.example` (sin valor). No leer ni modificar `backend/.env`.
-- [ ] T003 Crear `backend/sql/001-usuarios.sql` con el `CREATE TABLE usuarios` exacto de [data-model.md](./data-model.md): `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `correo VARCHAR(255) NOT NULL UNIQUE`, `contrasena_hash VARCHAR(60) NOT NULL`, `creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`. El archivo lo ejecutas tú en tu MySQL; ni este plan ni el backend lo corren.
+- [X] T001 Instalar las dependencias nuevas en `backend/package.json`, **solo tras tu visto bueno**: `cd backend && npm install bcryptjs jsonwebtoken class-validator class-transformer && npm install -D @types/jsonwebtoken`. Ninguna otra.
+- [X] T002 Añadir la línea `JWT_SECRET=` a `backend/.env.example` (sin valor). No leer ni modificar `backend/.env`.
+- [X] T003 Crear `backend/sql/001-usuarios.sql` con el `CREATE TABLE usuarios` exacto de [data-model.md](./data-model.md): `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `correo VARCHAR(255) NOT NULL UNIQUE`, `contrasena_hash VARCHAR(60) NOT NULL`, `creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`. El archivo lo ejecutas tú en tu MySQL; ni este plan ni el backend lo corren.
 
-**Punto de control**: `npm ls bcryptjs jsonwebtoken` los muestra, `.env.example` documenta `JWT_SECRET`, y tras correr tú `backend/sql/001-usuarios.sql` la tabla responde a `DESCRIBE usuarios;`.
+**Punto de control**: `npm ls bcryptjs jsonwebtoken class-validator class-transformer` los muestra, `.env.example` documenta `JWT_SECRET`, y tras correr tú `backend/sql/001-usuarios.sql` la tabla responde a `DESCRIBE usuarios;`.
 
 ---
 
@@ -45,13 +45,13 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 ### Backend
 
-- [ ] T004 Crear `backend/src/acceso/usuarios.repositorio.ts`: pool de `mysql2/promise` creado una sola vez con las variables `DB_*`, y los métodos `buscarPorCorreo(correo)` y `crear(correo, contrasenaHash)` contra la tabla `usuarios`. **No crea ni modifica tablas**: la tabla ya existe porque corriste `backend/sql/001-usuarios.sql` (T003). `crear` debe propagar el error `ER_DUP_ENTRY` de MySQL para que el servicio lo traduzca a 409.
-- [ ] T005 Crear `backend/src/acceso/acceso.validacion.ts`: normaliza el correo con `trim()` + `toLowerCase()` (la contraseña **no** se recorta ni se pasa a minúsculas) y devuelve el **primer** problema en este orden exacto, con estos mensajes literales: «Escribe tu correo» (ausente, no texto o vacío tras normalizar) → «Escribe un correo válido» (formato `algo@algo.algo`, sin espacios) → «Escribe tu contraseña» (ausente, no texto o vacía) → «La contraseña debe tener al menos 8 caracteres» (menos de 8) → «La contraseña no puede pasar de 72 caracteres» (más de 72).
-- [ ] T006 [P] Crear `backend/src/acceso/acceso.validacion.spec.ts`: un caso por fila de la tabla de validación de [data-model.md](./data-model.md), más que `«  Ana@Ejemplo.com »` se normaliza a `ana@ejemplo.com`, que una contraseña de exactamente 8 y otra de 72 se aceptan, y que la contraseña no se altera.
-- [ ] T007 Crear `backend/src/acceso/acceso.service.ts` con lo compartido: leer `process.env.JWT_SECRET` y lanzar un error claro si falta o está vacío (sin secreto por defecto), y firmar el token con `jsonwebtoken` en HS256, `expiresIn: '24h'` y carga `{ sub: id, correo }`. Los métodos `registrar` y `entrar` llegan en sus historias (T018, T022).
-- [ ] T008 Crear `backend/src/acceso/acceso.guard.ts`: lee la cabecera `Authorization: Bearer <jwt>`, verifica el token con `JWT_SECRET` y deja `{ id, correo }` en la petición. Sin cabecera, cabecera mal formada, token inválido o vencido → 401 con `message` «Inicia sesión para continuar».
-- [ ] T009 Crear `backend/src/acceso/acceso.controller.ts` con `@Controller('acceso')` y `backend/src/acceso/acceso.module.ts` (declara controller, service y repositorio), y añadir `AccesoModule` a los `imports` de `backend/src/app.module.ts`. Las rutas `/registro` y `/entrar` se añaden en sus historias.
-- [ ] T010 Añadir `GET /yo` en `backend/src/acceso/acceso.controller.ts`, protegido con `AccesoGuard`: responde 200 con `{ id, correo }` tomados del token. Es compartido: lo usan la pantalla de cuenta y el guard del frontend.
+- [ ] T004 Crear `backend/src/acceso/usuarios.repositorio.ts`: pool de `mysql2/promise` creado una sola vez con las variables `DB_*`, y los métodos `buscarPorCorreo(correo)` y `crear(correo, contrasenaHash)` contra la tabla `usuarios`. **No crea ni modifica tablas**: la tabla ya existe porque corriste `backend/sql/001-usuarios.sql` (T003). `crear` debe propagar el error `ER_DUP_ENTRY` de MySQL para que el servicio lo traduzca a 409. *(escrito y compilado; las consultas SQL aún no se probaron contra tu MySQL, eso es T030)*
+- [X] T005 Crear `backend/src/acceso/acceso.dto.ts` (`RegistroDto` y `EntrarDto` con `class-validator` y un `@Transform` de `class-transformer`) y `backend/src/validacion.pipe.ts` (`ValidationPipe` con `whitelist`, `transform` y `exceptionFactory` → 400 con el primer error como texto), activado en `main.ts`. Normaliza el correo con `trim()` + `toLowerCase()` (la contraseña **no** se recorta ni se pasa a minúsculas) y responde con el **primer** problema en este orden exacto, con estos mensajes literales: «Escribe tu correo» (ausente, no texto o vacío tras normalizar) → «Escribe un correo válido» (formato `algo@algo.algo`, sin espacios) → «Escribe tu contraseña» (ausente, no texto o vacía) → «La contraseña debe tener al menos 8 caracteres» (menos de 8) → «La contraseña no puede pasar de 72 caracteres» (más de 72).
+- [X] T006 [P] Crear `backend/src/acceso/acceso.validacion.pipe.spec.ts`: un caso por fila de la tabla de validación de [data-model.md](./data-model.md), más que `«  Ana@Ejemplo.com »` se normaliza a `ana@ejemplo.com`, que una contraseña de exactamente 8 y otra de 72 se aceptan, y que la contraseña no se altera.
+- [X] T007 Crear `backend/src/acceso/acceso.service.ts` con lo compartido: leer `process.env.JWT_SECRET` y lanzar un error claro si falta o está vacío (sin secreto por defecto), y firmar el token con `jsonwebtoken` en HS256, `expiresIn: '24h'` y carga `{ sub: id, correo }`. Los métodos `registrar` y `entrar` llegan en sus historias (T018, T022).
+- [X] T008 Crear `backend/src/acceso/acceso.guard.ts`: lee la cabecera `Authorization: Bearer <jwt>`, verifica el token con `JWT_SECRET` y deja `{ id, correo }` en la petición. Sin cabecera, cabecera mal formada, token inválido o vencido → 401 con `message` «Inicia sesión para continuar».
+- [X] T009 Crear `backend/src/acceso/acceso.controller.ts` con `@Controller('acceso')` y `backend/src/acceso/acceso.module.ts` (declara controller, service y repositorio), y añadir `AccesoModule` a los `imports` de `backend/src/app.module.ts`. Las rutas `/registro` y `/entrar` se añaden en sus historias.
+- [X] T010 Añadir `GET /yo` en `backend/src/acceso/acceso.controller.ts`, protegido con `AccesoGuard`: responde 200 con `{ id, correo }` tomados del token. Es compartido: lo usan la pantalla de cuenta y el guard del frontend.
 
 ### Frontend
 
@@ -73,9 +73,9 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 **Prueba independiente**: registrar un correo nuevo (201 con token, entro a `/cuenta`) y repetir el mismo correo con otra capitalización (409 «Ese correo ya está registrado», sin segunda cuenta).
 
-- [ ] T018 [US2] Añadir `registrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: valida con `acceso.validacion.ts`, hashea con `bcryptjs` a coste 10, guarda con el repositorio y devuelve `{ token, correo }` con el correo normalizado. Correo ya existente o `ER_DUP_ENTRY` → 409 con `message` «Ese correo ya está registrado» (así un doble clic no crea dos cuentas).
-- [ ] T019 [P] [US2] Añadir a `backend/src/acceso/acceso.service.spec.ts` (con un repositorio falso): registro correcto devuelve token y correo normalizado, el hash guardado no es la contraseña en claro, el token verifica con `JWT_SECRET` y vence a las 24 h, correo repetido da 409 con ese mensaje, y `ER_DUP_ENTRY` del repositorio también da 409.
-- [ ] T020 [US2] Añadir `POST /registro` en `backend/src/acceso/acceso.controller.ts`: 201 con `{ token, correo }`, y los 400/409 con `message` según [contracts/acceso-api.md](./contracts/acceso-api.md).
+- [X] T018 [US2] Añadir `registrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: recibe `RegistroDto` ya validado, hashea con `bcryptjs` a coste 10, guarda con el repositorio y devuelve `{ token, correo }` con el correo normalizado. Correo ya existente o `ER_DUP_ENTRY` → 409 con `message` «Ese correo ya está registrado» (así un doble clic no crea dos cuentas).
+- [X] T019 [P] [US2] Añadir a `backend/src/acceso/acceso.service.spec.ts` (con un repositorio falso): registro correcto devuelve token y correo normalizado, el hash guardado no es la contraseña en claro, el token verifica con `JWT_SECRET` y vence a las 24 h, correo repetido da 409 con ese mensaje, y `ER_DUP_ENTRY` del repositorio también da 409.
+- [X] T020 [US2] Añadir `POST /registro` en `backend/src/acceso/acceso.controller.ts`: 201 con `{ token, correo }`, y los 400/409 con `message` según [contracts/acceso-api.md](./contracts/acceso-api.md).
 - [ ] T021 [US2] Crear `frontend/src/app/registro/registro.ts` y `registro.html`: etiquetas **Correo** y **Contraseña** en `<label>` encima de cada campo y siempre visibles (FR-008, SC-005), contraseña como `type="password"`, botón desactivado mientras se envía, el `message` de la API bajo el formulario, y al recibir 201 guardar el token y navegar a `/cuenta`. Enlace a `/entrar`.
 
 **Punto de control**: se puede crear una cuenta y queda dentro; el correo repetido no crea otra.
@@ -88,9 +88,9 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 **Prueba independiente**: con la cuenta creada en la fase 3, intentar entrar con la contraseña equivocada (no entra, aviso visible) y luego con la correcta (entra).
 
-- [ ] T022 [US1] Añadir `entrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: valida, busca el correo normalizado, compara con `bcryptjs.compare` y devuelve `{ token, correo }`. Contraseña incorrecta **y** correo sin cuenta devuelven exactamente el mismo 401 con `message` «Correo o contraseña incorrectos», para no revelar si el correo existe.
-- [ ] T023 [P] [US1] Añadir a `backend/src/acceso/acceso.service.spec.ts`: entrada correcta devuelve token y correo normalizado; contraseña incorrecta y correo inexistente devuelven los dos un 401 con el mismo `message`; entrar con el correo en mayúsculas y con espacios funciona igual.
-- [ ] T024 [US1] Añadir `POST /entrar` en `backend/src/acceso/acceso.controller.ts`: 200 con `{ token, correo }`, 400 de validación y 401 según el contrato.
+- [X] T022 [US1] Añadir `entrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: recibe `EntrarDto` ya validado, busca el correo normalizado, compara con `bcryptjs.compare` y devuelve `{ token, correo }`. Contraseña incorrecta **y** correo sin cuenta devuelven exactamente el mismo 401 con `message` «Correo o contraseña incorrectos», para no revelar si el correo existe.
+- [X] T023 [P] [US1] Añadir a `backend/src/acceso/acceso.service.spec.ts`: entrada correcta devuelve token y correo normalizado; contraseña incorrecta y correo inexistente devuelven los dos un 401 con el mismo `message`; entrar con el correo en mayúsculas y con espacios funciona igual.
+- [X] T024 [US1] Añadir `POST /entrar` en `backend/src/acceso/acceso.controller.ts`: 200 con `{ token, correo }`, 400 de validación y 401 según el contrato.
 - [ ] T025 [US1] Crear `frontend/src/app/entrar/entrar.ts` y `entrar.html`: mismas etiquetas visibles encima de cada campo, el aviso «Correo o contraseña incorrectos» visible sin salir de la pantalla, y al recibir 200 guardar el token y navegar a `/cuenta`. Enlace a `/registro`.
 
 **Punto de control**: contraseña equivocada avisa y no entra; la correcta entra. Es el criterio con el que la fase queda lista.
@@ -115,10 +115,10 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 **Propósito**: la prueba de que la fase está lista (regla 3 de AGENTS.md).
 
-- [ ] T029 Ejecutar `cd backend && npm test` y dejar las specs de `backend/src/acceso/` en verde.
+- [X] T029 Ejecutar `cd backend && npm test` y dejar las specs de `backend/src/acceso/` en verde.
 - [ ] T030 Pasar los curl de [quickstart.md](./quickstart.md) contra el 4310 (el camino real por La Cabina) y confirmar cada código y cada `message` del contrato.
 - [ ] T031 Pasar el recorrido de 9 pasos del navegador de [quickstart.md](./quickstart.md), incluido el paso 9: las etiquetas Correo y Contraseña se ven encima del campo en vacío, escribiendo y con error (SC-005).
-- [ ] T032 [P] Revisar `backend/src/acceso/`, `frontend/src/app/` y `backend/package.json`: que no quedó nada fuera de alcance ni bandidas, ni recuperar contraseña, ni modo oscuro, ni pagos, ni chat, y ninguna dependencia aparte de `bcryptjs` y `jsonwebtoken`.
+- [ ] T032 [P] Revisar `backend/src/acceso/`, `frontend/src/app/` y `backend/package.json`: que no quedó nada fuera de alcance ni bandidas, ni recuperar contraseña, ni modo oscuro, ni pagos, ni chat, y ninguna dependencia aparte de `bcryptjs`, `jsonwebtoken`, `class-validator` y `class-transformer`.
 
 ---
 

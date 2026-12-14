@@ -6,7 +6,7 @@
 1. La Cabina corriendo en el 4310 (como ya la levantas), reenviando al backend en el 3000.
 1. La tabla creada por ti una vez: `mysql -u root bandida_lab < backend/sql/001-usuarios.sql`
 2. En `backend/.env`, las variables `DB_*` de la Fase 1 **más** `JWT_SECRET` con un texto largo cualquiera.
-3. Dependencias nuevas instaladas: `cd backend && npm install bcryptjs jsonwebtoken && npm install -D @types/jsonwebtoken` (pendiente de tu visto bueno).
+3. Dependencias nuevas instaladas: `cd backend && npm install bcryptjs jsonwebtoken class-validator class-transformer && npm install -D @types/jsonwebtoken` (pendiente de tu visto bueno).
 
 ## Levantar
 

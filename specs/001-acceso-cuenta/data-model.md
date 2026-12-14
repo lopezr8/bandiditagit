@@ -41,10 +41,11 @@ no hay lista de tokens revocados en esta fase.
 
 ## Normalización y validación del cuerpo
 
-Se aplica en `acceso.validacion.ts`, igual en `/registro` y en `/entrar`. Primero normaliza,
-después valida, y devuelve el **primer** problema que encuentra.
+Se aplica con DTO (`acceso.dto.ts`: `RegistroDto` y `EntrarDto`, con `class-validator` y `class-transformer`) y un
+`ValidationPipe` global en `main.ts`, igual en `/registro` y en `/entrar`. Primero normaliza, después valida, y
+responde 400 con el **primer** problema que encuentra como `message` de texto.
 
-Normalización del correo: `String(correo).trim().toLowerCase()`.
+Normalización del correo: `@Transform` que hace `trim().toLowerCase()` si es texto.
 
 | Orden | Comprobación | Mensaje (400) |
 |---|---|---|
