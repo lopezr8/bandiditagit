@@ -1,10 +1,4 @@
-<h1>Bandida Lab</h1>
-@if (salud(); as s) {
-  <p>API: {{ s.api }}</p>
-  <p>MySQL: {{ s.mysql }}</p>
-  <p>Hora: {{ s.hora }}</p>
-} @else if (fallo()) {
-  <p>La API no responde.</p>
-} @else {
-  <p>Consultando…</p>
-}
+<main>
+  <p class="marca">Bandida Lab</p>
+  <router-outlet />
+</main>

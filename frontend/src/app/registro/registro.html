@@ -1,0 +1,12 @@
+<h1>Crea tu cuenta</h1>
+<form (ngSubmit)="enviar()">
+  <label>Correo
+    <input type="email" name="correo" [(ngModel)]="correo" autocomplete="email">
+  </label>
+  <label>Contraseña
+    <input type="password" name="contrasena" [(ngModel)]="contrasena" autocomplete="new-password">
+  </label>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  <button type="submit" [disabled]="enviando()">Crear cuenta</button>
+  <a routerLink="/entrar">¿Ya tienes cuenta? Entra</a>
+</form>
