@@ -55,13 +55,13 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 ### Frontend
 
-- [ ] T011 [P] Crear `frontend/src/app/app.routes.ts`: `/registro`, `/entrar`, `/cuenta` (con el guard), la raíz redirige a `/cuenta` y cualquier otra ruta también.
-- [ ] T012 [P] Crear `frontend/src/app/acceso/sesion.ts`: servicio con el token en `localStorage` (leer, guardar, borrar) y las llamadas `registro`, `entrar` y `yo` contra `/api/acceso/...`. Las peticiones salen por el proxy del 4310 (La Cabina), que las reenvía al backend sin tocar `Authorization`.
-- [ ] T013 [P] Crear `frontend/src/app/acceso/token.interceptor.ts`: si hay token en `localStorage`, añade `Authorization: Bearer <token>` a cada petición.
-- [ ] T014 [P] Crear `frontend/src/app/acceso/sesion.guard.ts`: sin token, redirige a `/entrar`; con token, deja pasar.
-- [ ] T015 Editar `frontend/src/app/app.config.ts`: añadir `provideRouter(routes)` y registrar el interceptor en `provideHttpClient(withInterceptors([tokenInterceptor]))`.
-- [ ] T016 Convertir `frontend/src/app/app.ts` y `frontend/src/app/app.html` en el contenedor: título «Bandida Lab» y `<router-outlet>`. Quitar el panel de salud de la Fase 1 (el endpoint `/api/salud` se queda intacto en el backend).
-- [ ] T017 Escribir los estilos B · Callejero en `frontend/src/app/app.css`: fondo `#f4f1ea`, texto `#111`, acento `#ffd400`, títulos en mayúsculas de peso alto, bordes gruesos, campos con borde negro de 2px y foco en amarillo, `<label>` encima de cada campo, errores en rojo oscuro. CSS plano, sin librerías y sin modo oscuro.
+- [X] T011 [P] Crear `frontend/src/app/app.routes.ts`: `/registro`, `/entrar`, `/cuenta` (con el guard), la raíz redirige a `/cuenta` y cualquier otra ruta también.
+- [X] T012 [P] Crear `frontend/src/app/acceso/sesion.ts`: servicio con el token en `localStorage` (leer, guardar, borrar) y las llamadas `registro`, `entrar` y `yo` contra `/api/acceso/...`. Las peticiones salen por el proxy del 4310 (La Cabina), que las reenvía al backend sin tocar `Authorization`.
+- [X] T013 [P] Crear `frontend/src/app/acceso/token.interceptor.ts`: si hay token en `localStorage`, añade `Authorization: Bearer <token>` a cada petición.
+- [X] T014 [P] Crear `frontend/src/app/acceso/sesion.guard.ts`: sin token, redirige a `/entrar`; con token, deja pasar.
+- [X] T015 Editar `frontend/src/app/app.config.ts`: añadir `provideRouter(routes)` y registrar el interceptor en `provideHttpClient(withInterceptors([tokenInterceptor]))`.
+- [X] T016 Convertir `frontend/src/app/app.ts` y `frontend/src/app/app.html` en el contenedor: título «Bandida Lab» y `<router-outlet>`. Quitar el panel de salud de la Fase 1 (el endpoint `/api/salud` se queda intacto en el backend).
+- [X] T017 Escribir los estilos B · Callejero en `frontend/src/app/app.css`: fondo `#f4f1ea`, texto `#111`, acento `#ffd400`, títulos en mayúsculas de peso alto, bordes gruesos, campos con borde negro de 2px y foco en amarillo, `<label>` encima de cada campo, errores en rojo oscuro. CSS plano, sin librerías y sin modo oscuro.
 
 **Punto de control**: con la tabla ya creada por T003, el backend arranca y `GET /api/acceso/yo` responde 401 sin token y 200 con uno válido. En el navegador, `/` lleva a `/cuenta` y el guard deja en `/entrar`.
 
@@ -76,7 +76,7 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 - [X] T018 [US2] Añadir `registrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: recibe `RegistroDto` ya validado, hashea con `bcryptjs` a coste 10, guarda con el repositorio y devuelve `{ token, correo }` con el correo normalizado. Correo ya existente o `ER_DUP_ENTRY` → 409 con `message` «Ese correo ya está registrado» (así un doble clic no crea dos cuentas).
 - [X] T019 [P] [US2] Añadir a `backend/src/acceso/acceso.service.spec.ts` (con un repositorio falso): registro correcto devuelve token y correo normalizado, el hash guardado no es la contraseña en claro, el token verifica con `JWT_SECRET` y vence a las 24 h, correo repetido da 409 con ese mensaje, y `ER_DUP_ENTRY` del repositorio también da 409.
 - [X] T020 [US2] Añadir `POST /registro` en `backend/src/acceso/acceso.controller.ts`: 201 con `{ token, correo }`, y los 400/409 con `message` según [contracts/acceso-api.md](./contracts/acceso-api.md).
-- [ ] T021 [US2] Crear `frontend/src/app/registro/registro.ts` y `registro.html`: etiquetas **Correo** y **Contraseña** en `<label>` encima de cada campo y siempre visibles (FR-008, SC-005), contraseña como `type="password"`, botón desactivado mientras se envía, el `message` de la API bajo el formulario, y al recibir 201 guardar el token y navegar a `/cuenta`. Enlace a `/entrar`.
+- [X] T021 [US2] Crear `frontend/src/app/registro/registro.ts` y `registro.html`: etiquetas **Correo** y **Contraseña** en `<label>` encima de cada campo y siempre visibles (FR-008, SC-005), contraseña como `type="password"`, botón desactivado mientras se envía, el `message` de la API bajo el formulario, y al recibir 201 guardar el token y navegar a `/cuenta`. Enlace a `/entrar`.
 
 **Punto de control**: se puede crear una cuenta y queda dentro; el correo repetido no crea otra.
 
@@ -91,7 +91,7 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 - [X] T022 [US1] Añadir `entrar(cuerpo)` en `backend/src/acceso/acceso.service.ts`: recibe `EntrarDto` ya validado, busca el correo normalizado, compara con `bcryptjs.compare` y devuelve `{ token, correo }`. Contraseña incorrecta **y** correo sin cuenta devuelven exactamente el mismo 401 con `message` «Correo o contraseña incorrectos», para no revelar si el correo existe.
 - [X] T023 [P] [US1] Añadir a `backend/src/acceso/acceso.service.spec.ts`: entrada correcta devuelve token y correo normalizado; contraseña incorrecta y correo inexistente devuelven los dos un 401 con el mismo `message`; entrar con el correo en mayúsculas y con espacios funciona igual.
 - [X] T024 [US1] Añadir `POST /entrar` en `backend/src/acceso/acceso.controller.ts`: 200 con `{ token, correo }`, 400 de validación y 401 según el contrato.
-- [ ] T025 [US1] Crear `frontend/src/app/entrar/entrar.ts` y `entrar.html`: mismas etiquetas visibles encima de cada campo, el aviso «Correo o contraseña incorrectos» visible sin salir de la pantalla, y al recibir 200 guardar el token y navegar a `/cuenta`. Enlace a `/registro`.
+- [X] T025 [US1] Crear `frontend/src/app/entrar/entrar.ts` y `entrar.html`: mismas etiquetas visibles encima de cada campo, el aviso «Correo o contraseña incorrectos» visible sin salir de la pantalla, y al recibir 200 guardar el token y navegar a `/cuenta`. Enlace a `/registro`.
 
 **Punto de control**: contraseña equivocada avisa y no entra; la correcta entra. Es el criterio con el que la fase queda lista.
 
@@ -103,9 +103,9 @@ Aplicación web: `backend/src/`, `frontend/src/`. Todo lo nuevo del backend va e
 
 **Prueba independiente**: entrar, cerrar sesión, y comprobar que `/cuenta` ya no se abre sin volver a entrar.
 
-- [ ] T026 [US3] Crear `frontend/src/app/cuenta/cuenta.ts` y `cuenta.html`: pide `GET /api/acceso/yo` al abrir, saluda con el correo que responde y muestra el botón **Cerrar sesión**.
-- [ ] T027 [US3] En `frontend/src/app/acceso/sesion.ts`, cerrar sesión borra el token de `localStorage`; el botón de `cuenta.html` lo llama y navega a `/entrar`.
-- [ ] T028 [US3] Comprobar en `frontend/src/app/acceso/sesion.guard.ts` que tras cerrar sesión abrir `/cuenta` a mano redirige a `/entrar`, y que un 401 de la API (token vencido) también deja a la persona en `/entrar`.
+- [X] T026 [US3] Crear `frontend/src/app/cuenta/cuenta.ts` y `cuenta.html`: pide `GET /api/acceso/yo` al abrir, saluda con el correo que responde y muestra el botón **Cerrar sesión**.
+- [X] T027 [US3] En `frontend/src/app/acceso/sesion.ts`, cerrar sesión borra el token de `localStorage`; el botón de `cuenta.html` lo llama y navega a `/entrar`.
+- [X] T028 [US3] Comprobar en `frontend/src/app/acceso/sesion.guard.ts` que tras cerrar sesión abrir `/cuenta` a mano redirige a `/entrar`, y que un 401 de la API (token vencido) también deja a la persona en `/entrar`.
 
 **Punto de control**: el ciclo entrar → cerrar sesión → pedir entrar de nuevo queda cerrado.
 

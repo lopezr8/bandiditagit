@@ -1,20 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-
-interface Salud { api: string; mysql: string; hora: string }
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
+  imports: [RouterOutlet],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
-export class App {
-  protected readonly salud = signal<Salud | null>(null);
-  protected readonly fallo = signal(false);
-
-  constructor() {
-    inject(HttpClient).get<Salud>('/api/salud').subscribe({
-      next: (s) => this.salud.set(s),
-      error: () => this.fallo.set(true),
-    });
-  }
-}
+export class App {}
