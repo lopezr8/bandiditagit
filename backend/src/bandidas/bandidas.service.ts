@@ -28,7 +28,7 @@ export class BandidasService {
 
   async crear(datos: NuevaBandidaDto) {
     const bodega = await this.bodega();
-    const [r] = await bodega.query<ResultSetHeader>('INSERT INTO bandidas (apodo) VALUES (?)', [datos.apodo]);
+    const [r] = await bodega.query<ResultSetHeader>('INSERT INTO bandidas (apodo, habilidad) VALUES (?, ?)', [datos.apodo, datos.habilidad]);
     return { id: r.insertId, ...datos, mensaje: 'Bandida guardada' };
   }
 
