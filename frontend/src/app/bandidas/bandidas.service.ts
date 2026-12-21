@@ -16,6 +16,6 @@ export class BandidasService {
   }
 
   listar() {
-    return this.http.get<Bandida[]>('/api/bandida');
+    return this.http.get<Bandida[]>('/api/bandidas');
   }
 }
