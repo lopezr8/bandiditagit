@@ -1,0 +1,22 @@
+<main class="bandidas">
+  <h1>Mis bandidas</h1>
+
+  <form (submit)="crear($event, apodo, habilidad)">
+    <label for="apodo">Apodo</label>
+    <input id="apodo" #apodo required maxlength="40" autocomplete="off" />
+
+    <label for="habilidad">Habilidad</label>
+    <input id="habilidad" #habilidad maxlength="80" autocomplete="off" />
+
+    <button type="submit" [disabled]="guardando()">Guardar bandida</button>
+  </form>
+
+  <h2>La lista</h2>
+  <ul>
+    @for (b of lista(); track b.id) {
+      <li>{{ b.apodo }}</li>
+    } @empty {
+      <li class="vacia">Todavía no hay bandidas.</li>
+    }
+  </ul>
+</main>

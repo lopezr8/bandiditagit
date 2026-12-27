@@ -5,6 +5,7 @@ import { Entrar } from './entrar/entrar';
 import { Cuenta } from './cuenta/cuenta';
 
 export const routes: Routes = [
+  { path: 'bandidas', loadComponent: () => import('./bandidas/bandidas').then((m) => m.Bandidas) },
   { path: 'registro', component: Registro },
   { path: 'entrar', component: Entrar },
   { path: 'cuenta', component: Cuenta, canActivate: [sesionGuard] },
