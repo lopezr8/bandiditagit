@@ -1,0 +1,2 @@
+/api/*  http://172.235.139.37/papirafa/api/:splat  200
+/*      /index.html  200
